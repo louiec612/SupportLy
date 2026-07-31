@@ -1,0 +1,21 @@
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Python
+backend/venv/
+**/__pycache__/
+*.pyc
+
+# Node (frontend/ has its own .gitignore for node_modules/dist/etc.)
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea/

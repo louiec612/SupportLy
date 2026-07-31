@@ -1,0 +1,62 @@
+from fastapi import APIRouter, HTTPException, Depends
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from pydantic import BaseModel
+from dotenv import load_dotenv
+from authlib.integrations.starlette_client import OAuth
+from starlette.requests import Request
+from db import get_db, db_pool
+import psycopg2
+import os
+
+router = APIRouter()
+
+oauth = OAuth()
+oauth.register(
+    name='google',
+    client_id=os.getenv('GOOGLE_CLIENT_ID'),
+    client_secret=os.getenv('GOOGLE_CLIENT_SECRET'),
+    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+    client_kwargs= {'scope':'openid email profile'}
+)
+
+def get_current_user(request: Request):
+    user = request.session.get('user')
+    if not user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return user
+
+@router.get('/login')
+async def login(request: Request):
+    redirect_uri = request.url_for('auth')
+    return await oauth.google.authorize_redirect(request, redirect_uri)
+
+@router.get('/auth')
+async def auth(request: Request):
+    token = await oauth.google.authorize_access_token(request)
+    user_info = token.get('userinfo')
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM users WHERE email= %s",(user_info['email'],))
+        row = cursor.fetchone()
+
+    if row:
+        with get_db() as conn:
+            cursor.execute("UPDATE users SET picture =%s, name = %s WHERE email = %s",(user_info['picture'],user_info['name'],user_info['email']))
+            conn.commit()
+        user_info['id'] = row[0]
+        request.session['user'] = dict(user_info)
+        return RedirectResponse(url='http://localhost:5173')
+    else:
+        raise HTTPException(status_code=401,detail='Not Authenticated')
+
+
+@router.get('/me')
+def me(user: dict = Depends(get_current_user)):
+    return user
+
+@router.get('/logout')
+def logout(request: Request):
+    request.session.clear()
+    return RedirectResponse(url='http://localhost:5173')
+
