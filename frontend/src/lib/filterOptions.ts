@@ -1,15 +1,37 @@
-import type { Category, Sentiment, Status, Urgency } from '../api/types'
+import type { Category, Sentiment, ThreadFilters, Urgency } from '../api/types'
 
 export interface FilterOption<T extends string> {
   label: string
   value: T | undefined
 }
 
-export const STATUS_OPTIONS: FilterOption<Status>[] = [
-  { label: 'All', value: undefined },
-  { label: 'In Progress', value: 'open' },
-  { label: 'Closed', value: 'resolved' },
+export type InboxView = 'mine' | 'unassigned' | 'all' | 'resolved'
+
+export const VIEW_OPTIONS: { value: InboxView; label: string }[] = [
+  { value: 'mine', label: 'Assigned to Me' },
+  { value: 'unassigned', label: 'Unassigned Inbox' },
+  { value: 'all', label: 'All Inbox' },
+  { value: 'resolved', label: 'Resolved' },
 ]
+
+/** Primary sidebar nav → the status/assignment slice of the active filters. */
+export function viewToFilters(view: InboxView): Pick<ThreadFilters, 'status' | 'mine' | 'unassigned'> {
+  switch (view) {
+    case 'mine':
+      return { status: 'open', mine: true, unassigned: undefined }
+    case 'unassigned':
+      return { status: 'open', mine: undefined, unassigned: true }
+    case 'resolved':
+      return { status: 'resolved', mine: undefined, unassigned: undefined }
+    case 'all':
+    default:
+      return { status: 'open', mine: undefined, unassigned: undefined }
+  }
+}
+
+export function parseViewParam(raw: string | null): InboxView {
+  return VIEW_OPTIONS.some((option) => option.value === raw) ? (raw as InboxView) : 'all'
+}
 
 export const CATEGORY_OPTIONS: FilterOption<Category>[] = [
   { label: 'All categories', value: undefined },

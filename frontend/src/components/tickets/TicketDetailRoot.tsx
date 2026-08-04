@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useReadyThreads } from '../../hooks/useReadyThreads'
 import { Spinner } from '../ui/Spinner'
 import { TicketDetailEmpty } from './TicketDetailEmpty'
@@ -12,6 +12,7 @@ import type { ThreadFilters } from '../../api/types'
  */
 export function TicketDetailRoot({ filters }: { filters?: ThreadFilters }) {
   const { isPending, tickets } = useReadyThreads(filters)
+  const location = useLocation()
 
   if (isPending) {
     return (
@@ -22,7 +23,7 @@ export function TicketDetailRoot({ filters }: { filters?: ThreadFilters }) {
   }
 
   if (tickets.length > 0) {
-    return <Navigate to={`/threads/${tickets[0].id}`} replace />
+    return <Navigate to={{ pathname: `/threads/${tickets[0].id}`, search: location.search }} replace />
   }
 
   return <TicketDetailEmpty />

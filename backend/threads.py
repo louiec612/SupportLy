@@ -22,6 +22,8 @@ def get_threads(
     sentiment: Literal["positive","neutral","negative"] | None = None,
     status: Literal["open","resolved"] | None = None,
     search: str | None = None,
+    mine: bool = False,
+    unassigned: bool = False,
     limit: int = 10,
     offset: int = 0,
     ):
@@ -29,6 +31,11 @@ def get_threads(
     #For Frontend Filters
     conditions = []
     values = []
+    if mine:
+        conditions.append("assigned = %s")
+        values.append(user["id"])
+    if unassigned:
+        conditions.append("assigned IS NULL")
     if category:
         conditions.append("category = %s")
         values.append(category)

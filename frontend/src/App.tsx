@@ -12,9 +12,11 @@ import type { ThreadFilters } from './api/types'
 import {
   CATEGORY_OPTIONS,
   parseFilterParam,
+  parseViewParam,
   SENTIMENT_OPTIONS,
-  STATUS_OPTIONS,
   URGENCY_OPTIONS,
+  viewToFilters,
+  type InboxView,
 } from './lib/filterOptions'
 
 // Module-scoped, not component state: performance.getEntriesByType('navigation')
@@ -63,8 +65,10 @@ function App() {
     return <LoginPage />
   }
 
+  const view = parseViewParam(searchParams.get('view'))
+
   const filters: ThreadFilters = {
-    status: parseFilterParam(searchParams.get('status'), STATUS_OPTIONS),
+    ...viewToFilters(view),
     category: parseFilterParam(searchParams.get('category'), CATEGORY_OPTIONS),
     urgency: parseFilterParam(searchParams.get('urgency'), URGENCY_OPTIONS),
     sentiment: parseFilterParam(searchParams.get('sentiment'), SENTIMENT_OPTIONS),
@@ -76,7 +80,7 @@ function App() {
       (current) => {
         const next = new URLSearchParams(current)
         if (value) {
-          next.set(key, value)
+          next.set(key, String(value))
         } else {
           next.delete(key)
         }
@@ -86,9 +90,24 @@ function App() {
     )
   }
 
+  function updateView(nextView: InboxView) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (nextView === 'all') {
+          next.delete('view')
+        } else {
+          next.set('view', nextView)
+        }
+        return next
+      },
+      { replace: true },
+    )
+  }
+
   return (
     <AppShell
-      sidebar={<Sidebar filters={filters} onFilterChange={updateFilter} />}
+      sidebar={<Sidebar filters={filters} onFilterChange={updateFilter} view={view} onViewChange={updateView} />}
       list={<TicketList filters={filters} onFilterChange={updateFilter} />}
       detail={
         <Routes>

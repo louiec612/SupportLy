@@ -16,6 +16,8 @@ export interface ThreadFilters {
   urgency?: Urgency
   sentiment?: Sentiment
   search?: string
+  mine?: boolean
+  unassigned?: boolean
 }
 
 export interface Thread {
@@ -42,6 +44,6 @@ export interface Messages{
   body: string,
   gid: string,
   created_at: string,
-  /** Client-only: absent on real server data, present only on an optimistic entry mid-flight. */
+  // Client-only: absent on real server data, present only on an optimistic entry mid-flight.
   status?: 'sending' | 'sent' | 'failed'
 }

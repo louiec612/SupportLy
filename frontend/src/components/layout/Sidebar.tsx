@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import {
+  ChevronDown,
+  CheckCircle2,
+  Inbox,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  UserRound,
+  UserX,
+} from 'lucide-react'
 import clsx from 'clsx'
 import { useMe } from '../../api/auth'
 import { BASE_URL } from '../../api/client'
@@ -10,10 +19,19 @@ import type { ThreadFilters } from '../../api/types'
 import {
   CATEGORY_OPTIONS,
   SENTIMENT_OPTIONS,
-  STATUS_OPTIONS,
   URGENCY_OPTIONS,
+  VIEW_OPTIONS,
+  viewToFilters,
   type FilterOption,
+  type InboxView,
 } from '../../lib/filterOptions'
+
+const VIEW_ICONS: Record<InboxView, typeof Inbox> = {
+  mine: UserRound,
+  unassigned: UserX,
+  all: Inbox,
+  resolved: CheckCircle2,
+}
 
 function FilterGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -89,9 +107,13 @@ function FilterDropdown<T extends string>({
 export function Sidebar({
   filters,
   onFilterChange,
+  view,
+  onViewChange,
 }: {
   filters: ThreadFilters
   onFilterChange: <K extends keyof ThreadFilters>(key: K, value: ThreadFilters[K]) => void
+  view: InboxView
+  onViewChange: (view: InboxView) => void
 }) {
   const { data: me } = useMe()
   const [collapsed, setCollapsed] = useState(false)
@@ -101,6 +123,10 @@ export function Sidebar({
     prefetchThreadsPage(queryClient, { ...filters, [key]: value })
   }
 
+  function prefetchView(nextView: InboxView) {
+    prefetchThreadsPage(queryClient, { ...filters, ...viewToFilters(nextView) })
+  }
+
   return (
     <aside
       className={clsx(
@@ -108,7 +134,12 @@ export function Sidebar({
         collapsed ? 'w-14' : 'w-56',
       )}
     >
-      <div className="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-600">
+      <div
+        className={clsx(
+          'flex items-center gap-2 border-b border-zinc-200 py-3 dark:border-zinc-600',
+          collapsed ? 'justify-center px-0' : 'px-4',
+        )}
+      >
         <img
           src={me?.picture}
           alt=""
@@ -123,20 +154,41 @@ export function Sidebar({
         )}
       </div>
 
+      <nav
+        className={clsx(
+          'space-y-0.5 border-b border-zinc-200 py-3 dark:border-zinc-600',
+          collapsed ? 'px-2' : 'px-3',
+        )}
+      >
+        {VIEW_OPTIONS.map((option) => {
+          const Icon = VIEW_ICONS[option.value]
+          const active = option.value === view
+          return (
+            <button
+              key={option.value}
+              onClick={() => onViewChange(option.value)}
+              onMouseEnter={() => prefetchView(option.value)}
+              title={collapsed ? option.label : undefined}
+              className={clsx(
+                'flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm',
+                collapsed && 'justify-center',
+                active
+                  ? 'bg-teal-50 font-medium text-teal-700 dark:bg-teal-500/10 dark:text-teal-400'
+                  : 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800',
+              )}
+            >
+              <Icon size={16} className="shrink-0" />
+              {!collapsed && <span className="truncate">{option.label}</span>}
+            </button>
+          )
+        })}
+      </nav>
+
       {!collapsed && (
         <div className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
           <p className="px-1 text-xs font-semibold tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
-            Tickets
+            Refine
           </p>
-
-          <FilterGroup label="Status">
-            <FilterDropdown
-              value={filters.status}
-              options={STATUS_OPTIONS}
-              onChange={(value) => onFilterChange('status', value)}
-              onHoverOption={(value) => prefetchFilter('status', value)}
-            />
-          </FilterGroup>
 
           <FilterGroup label="Category">
             <FilterDropdown

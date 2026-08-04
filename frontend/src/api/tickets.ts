@@ -19,6 +19,8 @@ export function getThreadsPage(
   if (filters.urgency) params.set('urgency', filters.urgency)
   if (filters.sentiment) params.set('sentiment', filters.sentiment)
   if (filters.search) params.set('search', filters.search)
+  if (filters.mine) params.set('mine', 'true')
+  if (filters.unassigned) params.set('unassigned', 'true')
   return apiFetch<Thread[]>(`/threads?${params.toString()}`)
 }
 

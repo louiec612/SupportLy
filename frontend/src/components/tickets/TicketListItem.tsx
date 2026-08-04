@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import clsx from 'clsx'
 import type { Thread } from '../../api/types'
 import { Badge } from './Badge'
@@ -6,9 +6,11 @@ import { categoryBadge, urgencyBadge, sentimentBadge } from '../../lib/badgeColo
 import { formatRelative } from '../../lib/formatDate'
 
 export function TicketListItem({ ticket }: { ticket: Thread }) {
+  const location = useLocation()
+
   return (
     <NavLink
-      to={`/threads/${ticket.id}`}
+      to={{ pathname: `/threads/${ticket.id}`, search: location.search }}
       className={({ isActive }) =>
         clsx(
           'block border-b border-zinc-100 px-4 py-3 dark:border-zinc-700',
