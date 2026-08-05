@@ -14,11 +14,6 @@ from messages import router as messages_router
 
 app = FastAPI()
 app.include_router(auth_router)
-# Namespaced under /api — the frontend's own client-side route is /threads/:id,
-# identical to this API's /threads/{id}. Serving both from one origin means a
-# hard refresh on a ticket page would otherwise hit this route first and get
-# raw JSON back instead of index.html. auth_router stays unprefixed since
-# /auth is already registered as the OAuth redirect URI with Google.
 app.include_router(threads_router, prefix="/api")
 app.include_router(messages_router, prefix="/api")
 

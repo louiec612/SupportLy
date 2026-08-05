@@ -62,6 +62,20 @@ export function createDraft(id:number, instruction?: string): Promise<{draft:str
 const FIRST_PAGE_SIZE = 10
 const NEXT_PAGE_SIZE = 5
 
+// Shared by both below — a hover-triggered prefetch can land on the exact
+// same cache entry a scrolled, multi-page useThreadsInfinite is already
+// showing (e.g. hovering "All categories" when no category filter is set
+// produces an identical filters object). If that entry has more than one
+// page loaded and a refetch can't compute page 2+'s params, it errors —
+// and since it's the same cache entry, that error surfaces on the live
+// list, not just the prefetch. Keeping one definition means both call
+// sites can always resolve every already-loaded page, not just the first.
+function getNextThreadsPageParam(lastPage: Thread[], _allPages: Thread[][], lastPageParam: unknown) {
+  const { offset, limit } = lastPageParam as ThreadsPageParam
+  if (lastPage.length < limit) return undefined
+  return { offset: offset + limit, limit: NEXT_PAGE_SIZE }
+}
+
 /**
  * Warms the first page of a given filter combination ahead of time (e.g. on
  * hover over a filter option), so clicking it can resolve from cache instead
@@ -73,6 +87,7 @@ export function prefetchThreadsPage(queryClient: QueryClient, filters: ThreadFil
     queryKey: ['threads', 'infinite', filters],
     queryFn: ({ pageParam }) => getThreadsPage(pageParam as ThreadsPageParam, filters),
     initialPageParam: { offset: 0, limit: FIRST_PAGE_SIZE } as ThreadsPageParam,
+    getNextPageParam: getNextThreadsPageParam,
   })
 }
 
@@ -81,11 +96,7 @@ export function useThreadsInfinite(filters: ThreadFilters = {}) {
     queryKey: ['threads', 'infinite', filters],
     queryFn: ({ pageParam }) => getThreadsPage(pageParam as ThreadsPageParam, filters),
     initialPageParam: { offset: 0, limit: FIRST_PAGE_SIZE } as ThreadsPageParam,
-    getNextPageParam: (lastPage, _allPages, lastPageParam) => {
-      const { offset, limit } = lastPageParam as ThreadsPageParam
-      if (lastPage.length < limit) return undefined
-      return { offset: offset + limit, limit: NEXT_PAGE_SIZE }
-    },
+    getNextPageParam: getNextThreadsPageParam,
     refetchInterval: 3000,
   })
 }
