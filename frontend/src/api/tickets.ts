@@ -22,38 +22,38 @@ export function getThreadsPage(
   if (filters.mine) params.set('mine', 'true')
   if (filters.unassigned) params.set('unassigned', 'true')
   if (filters.sort) params.set('sort', filters.sort)
-  return apiFetch<Thread[]>(`/threads?${params.toString()}`)
+  return apiFetch<Thread[]>(`/api/threads?${params.toString()}`)
 }
 
 export function getThread(id: number): Promise<Thread> {
-  return apiFetch<Thread>(`/threads/${id}`)
+  return apiFetch<Thread>(`/api/threads/${id}`)
 }
 
 export function getThreadMessages(id:number): Promise<Messages[]> {
-  return apiFetch<Messages[]>(`/threads/${id}/messages`)
+  return apiFetch<Messages[]>(`/api/threads/${id}/messages`)
 }
 
 export function assignThread(id: number): Promise<{id: number; assigned: number}>{
-  return apiFetch(`/threads/${id}/assign`, {method: 'PATCH'})
+  return apiFetch(`/api/threads/${id}/assign`, {method: 'PATCH'})
 }
 
 export function unassignThread(id: number): Promise<{message: string}>{
-  return apiFetch(`/threads/${id}/unassign`, {method: 'PATCH'})
+  return apiFetch(`/api/threads/${id}/unassign`, {method: 'PATCH'})
 }
 
 export function resolveThread(id:number): Promise<{id: number; resolved_by: number; status:string}>{
-  return apiFetch(`/threads/${id}/resolve`, {method: 'PATCH'})
+  return apiFetch(`/api/threads/${id}/resolve`, {method: 'PATCH'})
 }
 
 export function createReply(id:number, body: string): Promise<Messages>{
-  return apiFetch<Messages>(`/threads/${id}/messages`,{
+  return apiFetch<Messages>(`/api/threads/${id}/messages`,{
     method: 'POST',
     body: JSON.stringify({body: body}),
   })
 }
 
 export function createDraft(id:number, instruction?: string): Promise<{draft:string}>{
-  return apiFetch<{draft:string}>(`/threads/${id}/draft`,{
+  return apiFetch<{draft:string}>(`/api/threads/${id}/draft`,{
     method: 'POST',
     body: JSON.stringify({instructions: instruction})
   })
