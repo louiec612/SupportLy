@@ -1,6 +1,7 @@
 from fastapi import APIRouter, FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from pydantic import BaseModel
 import psycopg2
@@ -40,3 +41,19 @@ app.add_middleware(
 @app.get('/health')
 def health():
     return{"status":"ok"}
+
+# Serves the built frontend (frontend/dist, copied into ./static by the
+# Dockerfile's build stage). Registered last, after every API router, so
+# FastAPI matches /threads, /auth, /health etc. against their real routes
+# first — this catch-all only runs for whatever's left over, i.e. actual
+# frontend paths like /threads/5 that only make sense client-side.
+STATIC_DIR = "static"
+if os.path.isdir(STATIC_DIR):
+    app.mount("/assets", StaticFiles(directory=os.path.join(STATIC_DIR, "assets")), name="assets")
+
+    @app.get("/{full_path:path}")
+    def serve_frontend(full_path: str):
+        candidate = os.path.join(STATIC_DIR, full_path)
+        if full_path and os.path.isfile(candidate):
+            return FileResponse(candidate)
+        return FileResponse(os.path.join(STATIC_DIR, "index.html"))

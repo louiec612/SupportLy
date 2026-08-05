@@ -1,4 +1,7 @@
-export const BASE_URL = import.meta.env.VITE_API_BASE_URL as string
+// Empty string when unset — resolves fetch() calls relative to the current
+// origin, which is exactly right for the combined single-service deploy
+// where FastAPI itself serves the built frontend (same origin, no CORS).
+export const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
 
 export class ApiError extends Error {
   status: number
