@@ -123,9 +123,33 @@ export function Sidebar({
     prefetchThreadsPage(queryClient, { ...filters, [key]: value })
   }
 
-  function prefetchView(nextView: InboxView) {
-    prefetchThreadsPage(queryClient, { ...filters, ...viewToFilters(nextView) })
-  }
+  // Eager, not hover-triggered — there are only 4 fixed views, so the cost of
+  // warming all of them is small, and unlike hover this actually reaches
+  // touch and keyboard-only users, who never fire mouseenter at all. Runs
+  // once per dashboard load, one view at a time, only during idle time, so
+  // it never competes with a real click.
+  useEffect(() => {
+    let cancelled = false
+    let handle: number | undefined
+
+    function prefetchNext(index: number) {
+      if (cancelled || index >= VIEW_OPTIONS.length) return
+      const nextView = VIEW_OPTIONS[index].value
+      handle = requestIdleCallback(() => {
+        prefetchThreadsPage(queryClient, { ...filters, ...viewToFilters(nextView) }).finally(() => {
+          prefetchNext(index + 1)
+        })
+      })
+    }
+
+    prefetchNext(0)
+
+    return () => {
+      cancelled = true
+      if (handle !== undefined) cancelIdleCallback(handle)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <aside
@@ -167,7 +191,6 @@ export function Sidebar({
             <button
               key={option.value}
               onClick={() => onViewChange(option.value)}
-              onMouseEnter={() => prefetchView(option.value)}
               title={collapsed ? option.label : undefined}
               className={clsx(
                 'flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm',

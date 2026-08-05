@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { ChevronDown, Sparkles, X } from 'lucide-react'
 import { useThread, useThreadMessages, useAssignThread, useUnassignThread, useResolveThread } from '../../api/tickets'
 import { useMe } from '../../api/auth'
@@ -13,6 +13,7 @@ import { categoryBadge, urgencyBadge, sentimentBadge } from '../../lib/badgeColo
 import type { BadgeStyle } from '../../lib/badgeColors'
 import { formatTimestamp } from '../../lib/formatDate'
 import { ConfirmDialog } from './ConfirmDialog'
+import type { InboxView } from '../../lib/filterOptions'
 
 const NEUTRAL_PILL: BadgeStyle = {
   bg: 'bg-zinc-100 dark:bg-zinc-800',
@@ -41,6 +42,7 @@ export function TicketDetail() {
 
   const { id } = useParams()
   const threadId = id ? Number(id) : undefined
+  const [, setSearchParams] = useSearchParams()
 
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -54,18 +56,35 @@ export function TicketDetail() {
   //useState for the Confirmation Dialog Box
   const [confirmOpen, setConfirmOpen] = useState(false)
 
+  // Switches the ticket LIST panel's view, not the detail route — App.tsx
+  // renders the sidebar/list/detail panels together off one URL, so setting
+  // `view` here while still on /threads/:id updates the list beside it
+  // without navigating away from the ticket you're looking at.
+  function goToView(nextView: InboxView) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      next.set('view', nextView)
+      return next
+    }, { replace: true })
+  }
+
   function handleAssignClick() {
     setMenuOpen(false)
     if (assignmentLabel === 'Assigned to another agent') {
       setConfirmOpen(true)
     } else {
-      assignMutation.mutate()
+      // Redirect from mutate's own onSuccess, not right after calling it —
+      // the view switch triggers a GET for the new view, and firing that
+      // before the PATCH has actually committed can race ahead of it and
+      // come back missing the ticket. onSuccess only runs once the backend
+      // has confirmed the write, so the subsequent GET is guaranteed correct.
+      assignMutation.mutate(undefined, { onSuccess: () => goToView('mine') })
     }
   }
 
   function handleUnassignClick() {
     setMenuOpen(false)
-    unassignMutation.mutate()
+    unassignMutation.mutate(undefined, { onSuccess: () => goToView('unassigned') })
   }
 
   function handleResolveClick(){
@@ -204,7 +223,7 @@ export function TicketDetail() {
                 {confirmOpen && (
                   <ConfirmDialog
                     message="This ticket is currently assigned to another agent. Overwrite the assignment?"
-                    onConfirm={() => { assignMutation.mutate(); setConfirmOpen(false) }}
+                    onConfirm={() => { assignMutation.mutate(undefined, { onSuccess: () => goToView('mine') }); setConfirmOpen(false) }}
                     onCancel={() => setConfirmOpen(false)}
                   />
                 )}
