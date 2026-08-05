@@ -24,6 +24,7 @@ def get_threads(
     search: str | None = None,
     mine: bool = False,
     unassigned: bool = False,
+    sort: Literal["newest","oldest"] = "newest",
     limit: int = 10,
     offset: int = 0,
     ):
@@ -56,7 +57,8 @@ def get_threads(
     query = "SELECT id, thread_id, sender_email, name,subject, category, urgency, sentiment, summary, assigned, status, resolved_by, updated_at, created_at FROM threads"
     if conditions:
         query += " WHERE " + " AND ".join(conditions)
-    query += " ORDER BY updated_at DESC LIMIT %s OFFSET %s"
+    direction = "ASC" if sort == "oldest" else "DESC"
+    query += f" ORDER BY updated_at {direction} LIMIT %s OFFSET %s"
     values.append(limit)
     values.append(offset)
 
@@ -163,6 +165,16 @@ def reassign(thread_id: int, reassign_update: ReassignUpdate, user: dict = Depen
 
 @router.patch("/threads/{thread_id}/resolve")
 def resolve(thread_id: int, user: dict = Depends(get_current_user)):
+    with get_db() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT assigned FROM threads WHERE id = %s", (thread_id,))
+        row = cursor.fetchone()
+
+    if not row:
+        raise HTTPException(status_code=404,detail="Email doesn't exist")
+    if row[0] != user['id']:
+        raise HTTPException(status_code=403,detail="Assign this ticket to yourself before resolving it")
+
     with get_db() as conn:
         cursor = conn.cursor()
         cursor.execute("Update threads SET resolved_by = %s, status=%s WHERE id = %s",(user['id'],"resolved",thread_id))

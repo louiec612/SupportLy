@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ChevronDown, Sparkles, X } from 'lucide-react'
-import { useThread, useThreadMessages, useAssignThread, useResolveThread } from '../../api/tickets'
+import { useThread, useThreadMessages, useAssignThread, useUnassignThread, useResolveThread } from '../../api/tickets'
 import { useMe } from '../../api/auth'
 import { Spinner } from '../ui/Spinner'
 import { ErrorState } from '../ui/ErrorState'
@@ -46,6 +46,7 @@ export function TicketDetail() {
 
   const { data: me } = useMe()
   const assignMutation = useAssignThread(threadId)
+  const unassignMutation = useUnassignThread(threadId)
   const resolveMutation = useResolveThread(threadId)
 
   //useState for Action Button Dropdown Menu
@@ -60,6 +61,11 @@ export function TicketDetail() {
     } else {
       assignMutation.mutate()
     }
+  }
+
+  function handleUnassignClick() {
+    setMenuOpen(false)
+    unassignMutation.mutate()
   }
 
   function handleResolveClick(){
@@ -135,6 +141,13 @@ export function TicketDetail() {
 
   const resolvedPillStyle = resolvedLabel === 'Unresolved' ? NEUTRAL_PILL : GREEN_PILL
 
+  const replyDisabledReason =
+    assignmentLabel === 'Assigned to you'
+      ? null
+      : assignmentLabel === 'Assigned to another agent'
+        ? 'This ticket is assigned to another agent.'
+        : 'Assign this ticket to yourself to reply.'
+
   return (
     <div className="relative h-full">
       <div ref={scrollRef} className="h-full overflow-y-auto pb-40">
@@ -167,15 +180,21 @@ export function TicketDetail() {
                 {menuOpen && (
                   <div className="absolute right-0 z-10 mt-1 w-44 rounded border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-600 dark:bg-zinc-800">
                     <button
-                      onClick={() => { handleAssignClick() }}
-                      disabled={assignmentLabel === 'Assigned to you'}
-                      className="block w-full px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-700/40"
+                      onClick={() => {
+                        if (assignmentLabel === 'Assigned to you') {
+                          handleUnassignClick()
+                        } else {
+                          handleAssignClick()
+                        }
+                      }}
+                      className="block w-full px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-700/40"
                     >
-                      Assign to myself
+                      {assignmentLabel === 'Assigned to you' ? 'Remove assignment' : 'Assign to myself'}
                     </button>
                     <button
                       onClick={() => { handleResolveClick() }}
-                      disabled={resolvedLabel === 'Resolved by me' || resolvedLabel === 'Resolved by another agent'}
+                      disabled={resolvedLabel === 'Resolved by me' || resolvedLabel === 'Resolved by another agent' || assignmentLabel !== 'Assigned to you'}
+                      title={assignmentLabel !== 'Assigned to you' && resolvedLabel === 'Unresolved' ? 'Assign this ticket to yourself first' : undefined}
                       className="block w-full px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-700/40"
                     >
                       Resolve
@@ -230,7 +249,7 @@ export function TicketDetail() {
         </div>
       </div>
       <div className="absolute inset-x-0 bottom-12 mx-auto w-full max-w-2xl px-8">
-        <ReplyBox threadId={threadId} />
+        <ReplyBox threadId={threadId} disabledReason={replyDisabledReason} />
       </div>
     </div>
   )

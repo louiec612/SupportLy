@@ -21,6 +21,7 @@ export function getThreadsPage(
   if (filters.search) params.set('search', filters.search)
   if (filters.mine) params.set('mine', 'true')
   if (filters.unassigned) params.set('unassigned', 'true')
+  if (filters.sort) params.set('sort', filters.sort)
   return apiFetch<Thread[]>(`/threads?${params.toString()}`)
 }
 
@@ -34,6 +35,10 @@ export function getThreadMessages(id:number): Promise<Messages[]> {
 
 export function assignThread(id: number): Promise<{id: number; assigned: number}>{
   return apiFetch(`/threads/${id}/assign`, {method: 'PATCH'})
+}
+
+export function unassignThread(id: number): Promise<{message: string}>{
+  return apiFetch(`/threads/${id}/unassign`, {method: 'PATCH'})
 }
 
 export function resolveThread(id:number): Promise<{id: number; resolved_by: number; status:string}>{
@@ -121,6 +126,30 @@ export function useAssignThread(id: number | undefined){
       old ? { ...old, assigned: me?.id as number, } : old
     )
     return {previousThread}
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previousThread){
+        queryClient.setQueryData(['thread',id], context.previousThread)
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({queryKey: ['thread',id]})
+    }
+  })
+}
+
+export function useUnassignThread(id: number | undefined){
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => unassignThread(id as number),
+    onMutate: async () => {
+      await queryClient.cancelQueries({queryKey: ['thread',id]})
+      const previousThread = queryClient.getQueryData<Thread>(['thread',id])
+      queryClient.setQueryData<Thread>(['thread', id], (old) =>
+        old ? { ...old, assigned: null as unknown as number } : old
+      )
+      return {previousThread}
     },
     onError: (_err, _variables, context) => {
       if (context?.previousThread){

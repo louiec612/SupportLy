@@ -11,6 +11,8 @@ import os
 
 router = APIRouter()
 
+FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+
 oauth = OAuth()
 oauth.register(
     name='google',
@@ -46,7 +48,7 @@ async def auth(request: Request):
             conn.commit()
         user_info['id'] = row[0]
         request.session['user'] = dict(user_info)
-        return RedirectResponse(url='http://localhost:5173')
+        return RedirectResponse(url=FRONTEND_URL)
     else:
         raise HTTPException(status_code=401,detail='Not Authenticated')
 
@@ -58,5 +60,5 @@ def me(user: dict = Depends(get_current_user)):
 @router.get('/logout')
 def logout(request: Request):
     request.session.clear()
-    return RedirectResponse(url='http://localhost:5173')
+    return RedirectResponse(url=FRONTEND_URL)
 

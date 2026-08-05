@@ -9,6 +9,7 @@ export type Category = 'billing' | 'technical' | 'general' | 'complaint' | 'spam
 export type Urgency = 'low' | 'medium' | 'high'
 export type Sentiment = 'positive' | 'neutral' | 'negative'
 export type Status = 'open' | 'resolved'
+export type SortOrder = 'newest' | 'oldest'
 
 export interface ThreadFilters {
   status?: Status
@@ -18,6 +19,7 @@ export interface ThreadFilters {
   search?: string
   mine?: boolean
   unassigned?: boolean
+  sort?: SortOrder
 }
 
 export interface Thread {

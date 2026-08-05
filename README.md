@@ -72,6 +72,8 @@ Runs on `http://localhost:5173` by default.
 | `CORS_ORIGINS` | Comma-separated origins allowed to call the API (the frontend's dev/prod URL) |
 | `SESSION_SECRET_KEY` | Signs the session cookie used for login state |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google OAuth app credentials |
+| `FRONTEND_URL` | Where the OAuth callback redirects back to; defaults to `http://localhost:5173` |
+| `ENVIRONMENT` | Set to `production` on a real deploy — switches the session cookie to `SameSite=None; Secure=True` for cross-site auth over HTTPS |
 | `N8N_REPLY_WEBHOOK_URL`, `N8N_WEBHOOK_SECRET` | n8n webhook that actually sends a reply through Gmail |
 | `GEMINI_API_KEY` | Used by `POST /threads/{id}/draft` to generate an AI-drafted reply |
 

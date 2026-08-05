@@ -15,7 +15,14 @@ app = FastAPI()
 app.include_router(auth_router)
 app.include_router(threads_router)
 app.include_router(messages_router)
-app.add_middleware(SessionMiddleware, secret_key=os.getenv('SESSION_SECRET_KEY'))
+
+IS_PRODUCTION = os.getenv("ENVIRONMENT", "development") == "production"
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv('SESSION_SECRET_KEY'),
+    same_site="none" if IS_PRODUCTION else "lax",
+    https_only=IS_PRODUCTION,
+)
 _default_origins = "http://localhost:5173,http://127.0.0.1:5173"
 _allowed_origins = [
     origin.strip()

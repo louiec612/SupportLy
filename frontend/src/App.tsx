@@ -73,6 +73,7 @@ function App() {
     urgency: parseFilterParam(searchParams.get('urgency'), URGENCY_OPTIONS),
     sentiment: parseFilterParam(searchParams.get('sentiment'), SENTIMENT_OPTIONS),
     search: searchParams.get('search') || undefined,
+    sort: searchParams.get('sort') === 'oldest' ? 'oldest' : undefined,
   }
 
   function updateFilter<K extends keyof ThreadFilters>(key: K, value: ThreadFilters[K]) {

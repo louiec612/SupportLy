@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useThreadsInfinite, getThread, getThreadMessages } from '../api/tickets'
 import type { ThreadFilters } from '../api/types'
 
-const WARM_COUNT = 3
+const WARM_COUNT = 5
 
 /**
  * Wraps the paginated thread list. The list itself renders as soon as it
