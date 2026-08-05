@@ -12,6 +12,12 @@ import os
 router = APIRouter()
 
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173')
+# When set, used as-is instead of deriving the callback URL from the
+# incoming request. Needed behind Railway's proxy: it terminates HTTPS at
+# the edge and forwards over plain HTTP, so request.url_for('auth') would
+# otherwise generate an http:// URL that can never match the https:// one
+# registered in Google Cloud Console.
+GOOGLE_REDIRECT_URI = os.getenv('GOOGLE_REDIRECT_URI')
 
 oauth = OAuth()
 oauth.register(
@@ -30,7 +36,7 @@ def get_current_user(request: Request):
 
 @router.get('/login')
 async def login(request: Request):
-    redirect_uri = request.url_for('auth')
+    redirect_uri = GOOGLE_REDIRECT_URI or request.url_for('auth')
     return await oauth.google.authorize_redirect(request, redirect_uri)
 
 @router.get('/auth')
