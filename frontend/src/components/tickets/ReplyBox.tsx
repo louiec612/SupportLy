@@ -15,6 +15,7 @@ import {
     Lock,
 } from "lucide-react"
 import { useCreateReply, useCreateDraft } from "../../api/tickets"
+import Button from "../ui/Button"
 
 function ToolbarButton({
     onClick,
@@ -33,10 +34,10 @@ function ToolbarButton({
             onClick={onClick}
             disabled={disabled}
             aria-pressed={active}
-            className={`flex h-7 w-7 items-center justify-center rounded transition disabled:pointer-events-none disabled:opacity-40 ${
+            className={`flex h-7 w-7 items-center justify-center rounded-control transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 disabled:pointer-events-none disabled:opacity-40 ${
                 active
-                    ? "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-400"
-                    : "text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700/40"
+                    ? "bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-400"
+                    : "text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
             }`}
         >
             {children}
@@ -60,8 +61,7 @@ export function ReplyBox({ threadId, disabledReason }: { threadId: number; disab
         editorProps: {
             attributes: {
                 class:
-                    "min-h-[80px] max-h-[400px] overflow-y-auto px-2 py-1.5 text-sm text-zinc-800 outline-none dark:text-zinc-100 " +
-                    "[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-5 [&_ol]:pl-5 [&_a]:text-teal-600 [&_a]:underline",
+                    "prose-email min-h-[80px] max-h-[400px] overflow-y-auto px-2 py-1.5 text-sm text-zinc-800 outline-none dark:text-zinc-100",
             },
         },
     })
@@ -126,9 +126,9 @@ export function ReplyBox({ threadId, disabledReason }: { threadId: number; disab
         <div className="relative">
         <form
             onSubmit={handleSubmit}
-            className="mx-auto flex w-full flex-col gap-1 rounded border border-zinc-200 bg-white p-2 shadow-sm dark:border-zinc-600 dark:bg-zinc-800"
+            className="mx-auto flex w-full flex-col gap-1 rounded-surface border border-zinc-200 bg-white p-2 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
         >
-            <div className="flex items-center gap-0.5 border-b border-zinc-100 pb-1 dark:border-zinc-700">
+            <div className="flex items-center gap-0.5 border-b border-zinc-100 pb-1 dark:border-zinc-800">
                 <ToolbarButton onClick={() => editor.chain().focus().toggleBold().run()} active={editorState?.bold ?? false} disabled={disabled}>
                     <Bold size={14} />
                 </ToolbarButton>
@@ -159,26 +159,30 @@ export function ReplyBox({ threadId, disabledReason }: { threadId: number; disab
             </div>
 
             <div className="flex items-center justify-between">
-                <button
-                    type="button"
+                <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={handleDraft}
                     disabled={draftMutation.isPending || disabled}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-amber-500 transition hover:bg-amber-50 disabled:pointer-events-none disabled:opacity-40 dark:hover:bg-amber-500/10"
+                    className="shrink-0 text-amber-500 hover:bg-amber-50 hover:text-amber-600 dark:text-amber-500 dark:hover:bg-amber-500/10 dark:hover:text-amber-400"
                 >
                     <Zap size={16} />
-                </button>
-                <button
+                </Button>
+                <Button
                     type="submit"
+                    variant="primary"
+                    size="icon"
                     disabled={mutation.isPending || (editorState?.isEmpty ?? true) || disabled}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center text-black transition hover:bg-teal-700 disabled:pointer-events-none disabled:opacity-40"
+                    className="shrink-0"
+                    aria-label="Send reply"
                 >
                     <Send size={16} />
-                </button>
+                </Button>
                 {mutation.isError && <p className="text-xs text-red-500">{String(mutation.error)}</p>}
             </div>
         </form>
         {disabled && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 rounded bg-white/90 text-center backdrop-blur-[1px] dark:bg-zinc-800/90">
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1.5 rounded-surface bg-white/90 text-center backdrop-blur-[1px] dark:bg-zinc-900/90">
                 <Lock size={16} className="text-zinc-400 dark:text-zinc-500" />
                 <p className="max-w-[220px] text-xs font-medium text-zinc-600 dark:text-zinc-300">{disabledReason}</p>
             </div>

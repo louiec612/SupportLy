@@ -9,32 +9,20 @@ import { ApiError } from '../../api/client'
 import { Badge } from './Badge'
 import { EmailBody } from './EmailBody'
 import { ReplyBox } from './ReplyBox'
-import { categoryBadge, urgencyBadge, sentimentBadge } from '../../lib/badgeColors'
-import type { BadgeStyle } from '../../lib/badgeColors'
+import {
+  categoryBadge,
+  urgencyBadge,
+  sentimentBadge,
+  NEUTRAL_BADGE,
+  TEAL_BADGE,
+  AMBER_BADGE,
+  GREEN_BADGE,
+} from '../../lib/badgeColors'
 import { formatTimestamp } from '../../lib/formatDate'
 import { ConfirmDialog } from './ConfirmDialog'
+import { menuItemClass, menuPanelClass } from '../ui/menu'
+import Button from '../ui/Button'
 import type { InboxView } from '../../lib/filterOptions'
-
-const NEUTRAL_PILL: BadgeStyle = {
-  bg: 'bg-zinc-100 dark:bg-zinc-800',
-  text: 'text-zinc-600 dark:text-zinc-400',
-  border: 'border-zinc-200 dark:border-zinc-700',
-}
-const TEAL_PILL: BadgeStyle = {
-  bg: 'bg-teal-50 dark:bg-teal-500/10',
-  text: 'text-teal-700 dark:text-teal-400',
-  border: 'border-teal-200 dark:border-teal-800/40',
-}
-const AMBER_PILL: BadgeStyle = {
-  bg: 'bg-amber-50 dark:bg-amber-500/10',
-  text: 'text-amber-700 dark:text-amber-400',
-  border: 'border-amber-200 dark:border-amber-800/40',
-}
-const GREEN_PILL: BadgeStyle = {
-  bg: 'bg-green-50 dark:bg-green-500/10',
-  text: 'text-green-700 dark:text-green-400',
-  border: 'border-green-200 dark:border-green-800/40',
-}
 
 export function TicketDetail() {
   //useState for AI Classification card
@@ -154,11 +142,11 @@ export function TicketDetail() {
       : 'Resolved by another agent'
 
   const assignmentPillStyle =
-    assignmentLabel === 'Assigned to you' ? TEAL_PILL
-    : assignmentLabel === 'Assigned to another agent' ? AMBER_PILL
-    : NEUTRAL_PILL
+    assignmentLabel === 'Assigned to you' ? TEAL_BADGE
+    : assignmentLabel === 'Assigned to another agent' ? AMBER_BADGE
+    : NEUTRAL_BADGE
 
-  const resolvedPillStyle = resolvedLabel === 'Unresolved' ? NEUTRAL_PILL : GREEN_PILL
+  const resolvedPillStyle = resolvedLabel === 'Unresolved' ? NEUTRAL_BADGE : GREEN_BADGE
 
   const replyDisabledReason =
     assignmentLabel === 'Assigned to you'
@@ -170,7 +158,7 @@ export function TicketDetail() {
   return (
     <div className="relative h-full">
       <div ref={scrollRef} className="h-full overflow-y-auto pb-40">
-        <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/95 backdrop-blur-sm dark:border-zinc-600 dark:bg-zinc-800/95">
+        <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/95 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-950/95">
           <div className="mx-auto max-w-2xl px-8 py-4">
             <div className="flex items-start justify-between gap-4">
               <h1 className="text-xl font-semibold leading-tight text-zinc-900 dark:text-zinc-100">
@@ -189,15 +177,12 @@ export function TicketDetail() {
               <Badge label={resolvedLabel} style={resolvedPillStyle} />
 
               <div className="relative ml-auto">
-                <button
-                  onClick={() => setMenuOpen(!menuOpen)}
-                  className="flex items-center gap-1 rounded border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700/40"
-                >
+                <Button variant="outline" size="sm" onClick={() => setMenuOpen(!menuOpen)}>
                   Actions
                   <ChevronDown size={14} />
-                </button>
+                </Button>
                 {menuOpen && (
-                  <div className="absolute right-0 z-10 mt-1 w-44 rounded border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-600 dark:bg-zinc-800">
+                  <div className={`absolute right-0 w-44 ${menuPanelClass}`}>
                     <button
                       onClick={() => {
                         if (assignmentLabel === 'Assigned to you') {
@@ -206,7 +191,7 @@ export function TicketDetail() {
                           handleAssignClick()
                         }
                       }}
-                      className="block w-full px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-700/40"
+                      className={menuItemClass}
                     >
                       {assignmentLabel === 'Assigned to you' ? 'Remove assignment' : 'Assign to myself'}
                     </button>
@@ -214,7 +199,7 @@ export function TicketDetail() {
                       onClick={() => { handleResolveClick() }}
                       disabled={resolvedLabel === 'Resolved by me' || resolvedLabel === 'Resolved by another agent' || assignmentLabel !== 'Assigned to you'}
                       title={assignmentLabel !== 'Assigned to you' && resolvedLabel === 'Unresolved' ? 'Assign this ticket to yourself first' : undefined}
-                      className="block w-full px-3 py-1.5 text-left text-xs text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-700/40"
+                      className={menuItemClass}
                     >
                       Resolve
                     </button>
@@ -233,13 +218,13 @@ export function TicketDetail() {
             {!showClassification ? (
               <button
                 onClick={() => setClassification(true)}
-                className="mt-3 inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-700 transition hover:bg-teal-100 dark:bg-teal-500/10 dark:text-teal-400 dark:hover:bg-teal-500/20"
+                className="mt-3 inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-700 transition-colors duration-150 hover:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:bg-teal-500/10 dark:text-teal-400 dark:hover:bg-teal-500/15"
               >
                 <Sparkles size={13} />
                 Summary
               </button>
             ) : (
-              <div className="mt-3 rounded-lg border border-teal-200 bg-teal-50/70 p-3 dark:border-teal-800/40 dark:bg-teal-500/10">
+              <div className="mt-3 rounded-surface border border-teal-200 bg-teal-50/70 p-3 dark:border-teal-500/20 dark:bg-teal-500/10">
                 <div className="flex items-center justify-between gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-400">
                   <div className="flex items-center gap-1.5">
                     <Sparkles size={13} />
@@ -247,7 +232,7 @@ export function TicketDetail() {
                   </div>
                   <button
                     onClick={() => setClassification(false)}
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-teal-600 transition hover:bg-teal-200/60 dark:text-teal-400 dark:hover:bg-teal-500/20"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-teal-600 transition-colors duration-150 hover:bg-teal-200/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:text-teal-400 dark:hover:bg-teal-500/20"
                   >
                     <X size={13} />
                   </button>
@@ -268,7 +253,7 @@ export function TicketDetail() {
         </div>
       </div>
       <div className="absolute inset-x-0 bottom-12 mx-auto w-full max-w-2xl px-8">
-        <ReplyBox threadId={threadId} disabledReason={replyDisabledReason} />
+        <ReplyBox key={threadId} threadId={threadId} disabledReason={replyDisabledReason} />
       </div>
     </div>
   )

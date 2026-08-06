@@ -5,7 +5,7 @@ export function Badge({ label, style }: { label: string; style: BadgeStyle }) {
   return (
     <span
       className={clsx(
-        'inline-flex items-center rounded border px-1.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium',
         style.bg,
         style.text,
         style.border,

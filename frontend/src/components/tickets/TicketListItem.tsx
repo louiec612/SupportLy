@@ -13,10 +13,10 @@ export function TicketListItem({ ticket }: { ticket: Thread }) {
       to={{ pathname: `/threads/${ticket.id}`, search: location.search }}
       className={({ isActive }) =>
         clsx(
-          'block border-b border-zinc-100 px-4 py-3 dark:border-zinc-700',
+          'mb-0.5 block rounded-control px-3 py-2.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500',
           isActive
             ? 'bg-teal-50 dark:bg-teal-500/10'
-            : 'hover:bg-zinc-50 dark:hover:bg-zinc-700/40',
+            : 'hover:bg-zinc-100 dark:hover:bg-zinc-800',
         )
       }
     >

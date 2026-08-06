@@ -12,6 +12,7 @@ import {
   UserX,
 } from 'lucide-react'
 import clsx from 'clsx'
+import { menuItemClass, menuPanelClass } from '../ui/menu'
 import { useMe } from '../../api/auth'
 import { BASE_URL } from '../../api/client'
 import { prefetchThreadsPage } from '../../api/tickets'
@@ -74,14 +75,14 @@ function FilterDropdown<T extends string>({
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((current) => !current)}
-        className="flex w-full items-center justify-between rounded border border-zinc-200 px-3 py-1.5 text-sm dark:border-zinc-600"
+        className="flex w-full items-center justify-between rounded-control border border-zinc-200 px-3 py-1.5 text-sm transition-colors duration-150 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:border-zinc-700 dark:hover:bg-zinc-800"
       >
         <span className="truncate">{active.label}</span>
         <ChevronDown size={14} className="shrink-0" />
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 z-10 mt-1 w-full min-w-max overflow-hidden rounded border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-600 dark:bg-zinc-800">
+        <div className={clsx('absolute top-full left-0 w-full min-w-max', menuPanelClass)}>
           {options.map((option) => (
             <button
               key={option.label}
@@ -90,10 +91,7 @@ function FilterDropdown<T extends string>({
                 onChange(option.value)
                 setOpen(false)
               }}
-              className={clsx(
-                'block w-full px-3 py-1.5 text-left text-sm hover:bg-zinc-100 dark:hover:bg-zinc-700',
-                option.value === value && 'font-medium',
-              )}
+              className={clsx(menuItemClass, option.value === value && 'font-medium')}
             >
               {option.label}
             </button>
@@ -154,14 +152,14 @@ export function Sidebar({
   return (
     <aside
       className={clsx(
-        'flex shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-900',
+        'flex shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900',
         collapsed ? 'w-14' : 'w-56',
       )}
     >
       <div
         className={clsx(
-          'flex items-center gap-2 border-b border-zinc-200 py-3 dark:border-zinc-600',
-          collapsed ? 'justify-center px-0' : 'px-4',
+          'flex items-center gap-2 border-b border-zinc-200 py-3 dark:border-zinc-800',
+          collapsed ? 'justify-center px-2' : 'px-3',
         )}
       >
         <img
@@ -180,7 +178,7 @@ export function Sidebar({
 
       <nav
         className={clsx(
-          'space-y-0.5 border-b border-zinc-200 py-3 dark:border-zinc-600',
+          'space-y-0.5 border-b border-zinc-200 py-3 dark:border-zinc-800',
           collapsed ? 'px-2' : 'px-3',
         )}
       >
@@ -193,7 +191,7 @@ export function Sidebar({
               onClick={() => onViewChange(option.value)}
               title={collapsed ? option.label : undefined}
               className={clsx(
-                'flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm',
+                'flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500',
                 collapsed && 'justify-center',
                 active
                   ? 'bg-teal-50 font-medium text-teal-700 dark:bg-teal-500/10 dark:text-teal-400'
@@ -243,20 +241,33 @@ export function Sidebar({
       )}
       {collapsed && <div className="flex-1" />}
 
-      <div className="border-t border-zinc-200 px-3 py-3 dark:border-zinc-600">
+      <div
+        className={clsx(
+          'space-y-0.5 border-t border-zinc-200 py-3 dark:border-zinc-800',
+          collapsed ? 'px-2' : 'px-3',
+        )}
+      >
         <button
           onClick={() => setCollapsed((current) => !current)}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="mb-1 flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          title={collapsed ? 'Expand sidebar' : undefined}
+          className={clsx(
+            'flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-sm text-zinc-500 transition-colors duration-150 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:hover:bg-zinc-800',
+            collapsed && 'justify-center',
+          )}
         >
-          {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+          {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
           {!collapsed && 'Collapse'}
         </button>
         <a
           href={`${BASE_URL}/logout`}
-          className="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          title={collapsed ? 'Logout' : undefined}
+          className={clsx(
+            'flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-sm text-zinc-500 transition-colors duration-150 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-500 dark:hover:bg-zinc-800',
+            collapsed && 'justify-center',
+          )}
         >
-          <LogOut size={14} />
+          <LogOut size={16} />
           {!collapsed && 'Logout'}
         </a>
       </div>

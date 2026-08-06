@@ -1,4 +1,5 @@
 import { AlertTriangle, RotateCw } from 'lucide-react'
+import Button from './Button'
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
@@ -6,13 +7,10 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
       <AlertTriangle size={20} className="text-red-500" />
       <p className="text-sm text-zinc-500 dark:text-zinc-400">{message}</p>
       {onRetry && (
-        <button
-          onClick={onRetry}
-          className="flex items-center gap-1.5 rounded border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900"
-        >
+        <Button variant="outline" size="sm" onClick={onRetry}>
           <RotateCw size={12} />
           Retry
-        </button>
+        </Button>
       )}
     </div>
   )
