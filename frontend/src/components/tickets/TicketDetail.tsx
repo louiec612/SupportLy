@@ -58,7 +58,7 @@ export function TicketDetail() {
 
   function handleAssignClick() {
     setMenuOpen(false)
-    if (assignmentLabel === 'Assigned to another agent') {
+    if (assignmentState === 'other') {
       setConfirmOpen(true)
     } else {
       // Redirect from mutate's own onSuccess, not right after calling it —
@@ -129,11 +129,19 @@ export function TicketDetail() {
     )
   }
 
-  const assignmentLabel = thread.assigned === undefined || thread.assigned === null
-    ? 'Unassigned'
-    : thread.assigned === me?.id
-      ? 'Assigned to you'
-      : 'Assigned to another agent'
+  const assignmentState: 'unassigned' | 'you' | 'other' =
+    thread.assigned === undefined || thread.assigned === null
+      ? 'unassigned'
+      : thread.assigned === me?.id
+        ? 'you'
+        : 'other'
+
+  const assignmentLabel =
+    assignmentState === 'unassigned'
+      ? 'Unassigned'
+      : assignmentState === 'you'
+        ? 'Assigned to you'
+        : `Assigned to ${thread.assigned_name ?? 'another agent'}`
 
   const resolvedLabel = thread.resolved_by === undefined || thread.resolved_by === null
     ? 'Unresolved'
@@ -142,16 +150,16 @@ export function TicketDetail() {
       : 'Resolved by another agent'
 
   const assignmentPillStyle =
-    assignmentLabel === 'Assigned to you' ? TEAL_BADGE
-    : assignmentLabel === 'Assigned to another agent' ? AMBER_BADGE
+    assignmentState === 'you' ? TEAL_BADGE
+    : assignmentState === 'other' ? AMBER_BADGE
     : NEUTRAL_BADGE
 
   const resolvedPillStyle = resolvedLabel === 'Unresolved' ? NEUTRAL_BADGE : GREEN_BADGE
 
   const replyDisabledReason =
-    assignmentLabel === 'Assigned to you'
+    assignmentState === 'you'
       ? null
-      : assignmentLabel === 'Assigned to another agent'
+      : assignmentState === 'other'
         ? 'This ticket is assigned to another agent.'
         : 'Assign this ticket to yourself to reply.'
 
@@ -185,7 +193,7 @@ export function TicketDetail() {
                   <div className={`absolute right-0 w-44 ${menuPanelClass}`}>
                     <button
                       onClick={() => {
-                        if (assignmentLabel === 'Assigned to you') {
+                        if (assignmentState === 'you') {
                           handleUnassignClick()
                         } else {
                           handleAssignClick()
@@ -193,12 +201,12 @@ export function TicketDetail() {
                       }}
                       className={menuItemClass}
                     >
-                      {assignmentLabel === 'Assigned to you' ? 'Remove assignment' : 'Assign to myself'}
+                      {assignmentState === 'you' ? 'Remove assignment' : 'Assign to myself'}
                     </button>
                     <button
                       onClick={() => { handleResolveClick() }}
-                      disabled={resolvedLabel === 'Resolved by me' || resolvedLabel === 'Resolved by another agent' || assignmentLabel !== 'Assigned to you'}
-                      title={assignmentLabel !== 'Assigned to you' && resolvedLabel === 'Unresolved' ? 'Assign this ticket to yourself first' : undefined}
+                      disabled={resolvedLabel === 'Resolved by me' || resolvedLabel === 'Resolved by another agent' || assignmentState !== 'you'}
+                      title={assignmentState !== 'you' && resolvedLabel === 'Unresolved' ? 'Assign this ticket to yourself first' : undefined}
                       className={menuItemClass}
                     >
                       Resolve

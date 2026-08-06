@@ -33,6 +33,7 @@ export interface Thread {
   sentiment: Sentiment | (string & {})
   summary: string
   assigned: number
+  assigned_name: string | null
   status: Status | (string & {})
   resolved_by: number
   created_at: string

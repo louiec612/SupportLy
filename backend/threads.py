@@ -92,7 +92,17 @@ def get_threads(
 def get_thread(thread_id: int, user: dict = Depends(get_current_user)):
     with get_db() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT id, thread_id, sender_email, name, subject, category, urgency, sentiment, summary, assigned, status, resolved_by, updated_at, created_at FROM threads WHERE id = %s", (thread_id,))
+        cursor.execute(
+            """
+            SELECT t.id, t.thread_id, t.sender_email, t.name, t.subject, t.category,
+                   t.urgency, t.sentiment, t.summary, t.assigned, t.status, t.resolved_by,
+                   t.updated_at, t.created_at, u.name
+            FROM threads t
+            LEFT JOIN users u ON u.id = t.assigned
+            WHERE t.id = %s
+            """,
+            (thread_id,),
+        )
         row = cursor.fetchone()
 
     if row:
@@ -110,7 +120,8 @@ def get_thread(thread_id: int, user: dict = Depends(get_current_user)):
             "status": row[10],
             "resolved_by": row[11],
             "updated_at": row[12],
-            "created_at": row[13]
+            "created_at": row[13],
+            "assigned_name": row[14]
         }
     else:
         raise HTTPException(status_code=404, detail="Email not found")
