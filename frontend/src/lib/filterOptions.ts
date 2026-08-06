@@ -44,7 +44,6 @@ export const CATEGORY_OPTIONS: FilterOption<Category>[] = [
   { label: 'Technical', value: 'technical' },
   { label: 'General', value: 'general' },
   { label: 'Complaint', value: 'complaint' },
-  { label: 'Spam', value: 'spam' },
 ]
 
 export const URGENCY_OPTIONS: FilterOption<Urgency>[] = [

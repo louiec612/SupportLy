@@ -117,7 +117,9 @@ def create_draft(thread_id: int, draft_request: DraftCreate, user: dict = Depend
 
     payload = {
         "system_instruction": {
-            "parts": [{"text": "You are a support agent. Write a concise, professional reply or a based on this email thread. Add an additional continuation informative reply if there's user isn't the last part of the message"}]
+            "parts": [{"text": """You are a professional customer support agent. Based on the email thread provided, write a clear, concise, professional reply to the customer's most recent message.
+Output your reply as clean HTML, using only these tags: <p>, <strong>, <em>, <ul>, <li>, <br>. Do not include <html>, <head>, or <body> tags — only the reply content itself, ready to be inserted directly into a rich text editor.
+If the user is the last part of the message, do not add an additional continuation informative reply."""}]
         },
         "contents": [
             {"role":"user", "parts": [{"text":prompt_text}]}
