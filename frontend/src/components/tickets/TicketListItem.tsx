@@ -24,14 +24,14 @@ export function TicketListItem({ ticket }: { ticket: Thread }) {
         <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
           {ticket.name}
         </p>
+        <span className="shrink-0 text-[11px] text-zinc-400 dark:text-zinc-500">
+          {formatRelative(ticket.updated_at)}
+        </span>
       </div>
       <div className="flex items-baseline justify-between gap-2">
         <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
           {ticket.subject}
         </p>
-        <span className="shrink-0 text-[11px] text-zinc-400 dark:text-zinc-500">
-          {formatRelative(ticket.updated_at)}
-        </span>
       </div>
       <p className="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400">
         {ticket.sender_email}

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Inbox,
   LogOut,
+  MailWarning,
   PanelLeftClose,
   PanelLeftOpen,
   UserRound,
@@ -32,6 +33,7 @@ const VIEW_ICONS: Record<InboxView, typeof Inbox> = {
   unassigned: UserX,
   all: Inbox,
   resolved: CheckCircle2,
+  spam: MailWarning,
 }
 
 function FilterGroup({ label, children }: { label: string; children: ReactNode }) {

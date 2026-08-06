@@ -1,7 +1,16 @@
 import { LogIn } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { BASE_URL } from '../../api/client'
 
+const ERROR_MESSAGES: Record<string, string> = {
+  account_not_found: "This account doesn't exist within Supportly. Contact an admin to get access.",
+}
+
 export function LoginPage() {
+  const [searchParams] = useSearchParams()
+  const error = searchParams.get('error')
+  const message = error ? (ERROR_MESSAGES[error] ?? 'Something went wrong signing you in.') : null
+
   return (
     <div className="flex h-screen items-center justify-center bg-white dark:bg-zinc-950">
       <div className="w-full max-w-sm space-y-6 rounded-surface border border-zinc-200 p-8 text-center dark:border-zinc-800">
@@ -11,6 +20,12 @@ export function LoginPage() {
             Sign in to view and manage support tickets.
           </p>
         </div>
+
+        {message && (
+          <p className="rounded-control border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-400">
+            {message}
+          </p>
+        )}
 
         <a
           href={`${BASE_URL}/login`}

@@ -56,7 +56,7 @@ async def auth(request: Request):
         request.session['user'] = dict(user_info)
         return RedirectResponse(url=FRONTEND_URL)
     else:
-        raise HTTPException(status_code=401,detail='Not Authenticated')
+        return RedirectResponse(url=f"{FRONTEND_URL}?error=account_not_found")
 
 
 @router.get('/me')

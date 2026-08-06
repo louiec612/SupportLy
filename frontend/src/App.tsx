@@ -66,10 +66,11 @@ function App() {
   }
 
   const view = parseViewParam(searchParams.get('view'))
+  const viewFilters = viewToFilters(view)
 
   const filters: ThreadFilters = {
-    ...viewToFilters(view),
-    category: parseFilterParam(searchParams.get('category'), CATEGORY_OPTIONS),
+    ...viewFilters,
+    category: parseFilterParam(searchParams.get('category'), CATEGORY_OPTIONS) ?? viewFilters.category,
     urgency: parseFilterParam(searchParams.get('urgency'), URGENCY_OPTIONS),
     sentiment: parseFilterParam(searchParams.get('sentiment'), SENTIMENT_OPTIONS),
     search: searchParams.get('search') || undefined,

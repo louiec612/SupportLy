@@ -99,7 +99,7 @@ def create_draft(thread_id: int, draft_request: DraftCreate, user: dict = Depend
 
     with get_db() as conn:
         cursor = conn.cursor()
-        cursor.execute("SELECT sender_email,body FROM messages WHERE thread_id = %s ORDER BY created_at",(thread_id,))
+        cursor.execute("SELECT sender_email, body, name FROM messages WHERE thread_id = %s ORDER BY created_at",(thread_id,))
         rows = cursor.fetchall()
 
     if not rows:
@@ -107,7 +107,8 @@ def create_draft(thread_id: int, draft_request: DraftCreate, user: dict = Depend
 
     transcript= ""
     for row in rows:
-            speaker = "Customer" if thread[0] == row[0] else "Agent"
+            name = row[2]
+            speaker = name if thread[0] == row[0] else "Agent"
             transcript += f"{speaker}: {row[1]}\n\n"
 
     prompt_text = transcript + "\n Write the agent's next reply and only the reply."
